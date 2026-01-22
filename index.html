@@ -3,31 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CoinFlow - Fas 2.1 (QuickButik Ready)</title>
-    
+    <title>CoinFlow - Convex Edition</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Config för Tailwind Colors -->
+
+    <!-- Tailwind Config -->
     <script>
         tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
-                        primary: '#8B5CF6', // Electric Purple
+                        primary: '#8B5CF6',
                         primaryDark: '#7C3AED',
-                        secondary: '#10B981', // Mint Green
-                        accent: '#F59E0B', // Gold
-                        dark: '#0F172A', // Slate 900
-                        card: '#1E293B', // Slate 800
+                        secondary: '#10B981',
+                        accent: '#F59E0B',
+                        dark: '#0F172A',
+                        card: '#1E293B',
                     },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
                     animation: {
                         'bounce-short': 'bounce 0.5s infinite',
-                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
                         'float': 'float 3s ease-in-out infinite',
                     },
                     keyframes: {
@@ -41,86 +38,62 @@
         }
     </script>
 
-    <!-- Google Fonts: Inter -->
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
-    
+
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
+    <!-- Convex Browser Client -->
+    <script src="https://unpkg.com/convex@1.17.4/dist/browser.bundle.js"></script>
+
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0F172A; /* Slate 900 */
+            background-color: #0F172A;
             color: #F8FAFC;
             -webkit-tap-highlight-color: transparent;
         }
-
-        /* Hide scrollbar for clean UI but allow scroll */
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        /* Animations classes */
         .slide-up { animation: slideUp 0.3s ease-out forwards; }
         @keyframes slideUp {
             from { transform: translateY(20px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
-
         .fade-in { animation: fadeIn 0.2s ease-out forwards; }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         .level-badge {
             background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
             box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
         }
-
-        /* Custom Checkbox Style */
-        .custom-checkbox:checked {
-            background-color: #8B5CF6;
-            border-color: #8B5CF6;
-        }
-
-        /* Toast Notifications */
         #toast-container {
-            position: fixed;
-            top: 1rem;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 100;
-            width: 90%;
-            max-width: 400px;
-            pointer-events: none;
+            position: fixed; top: 1rem; left: 50%; transform: translateX(-50%);
+            z-index: 100; width: 90%; max-width: 400px; pointer-events: none;
         }
         .toast {
-            background: rgba(30, 41, 59, 0.95);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(139, 92, 246, 0.3);
-            border-radius: 12px;
-            padding: 12px 16px;
-            margin-bottom: 8px;
+            background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(10px);
+            border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px;
+            padding: 12px 16px; margin-bottom: 8px;
             box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            animation: slideDown 0.3s ease-out forwards;
-            pointer-events: auto;
+            display: flex; align-items: center; gap: 12px;
+            animation: slideDown 0.3s ease-out forwards; pointer-events: auto;
         }
         @keyframes slideDown {
             from { transform: translateY(-20px); opacity: 0; }
             to { transform: translateY(0); opacity: 1; }
         }
-        .toast.hiding {
-            animation: slideUpFade 0.3s ease-in forwards;
+        .toast.hiding { animation: slideUpFade 0.3s ease-in forwards; }
+        @keyframes slideUpFade { to { transform: translateY(-20px); opacity: 0; } }
+        .loading-spinner {
+            border: 3px solid #1E293B; border-top-color: #8B5CF6;
+            border-radius: 50%; width: 40px; height: 40px;
+            animation: spin 1s linear infinite;
         }
-        @keyframes slideUpFade {
-            to { transform: translateY(-20px); opacity: 0; }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
     </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col relative">
@@ -128,218 +101,345 @@
     <!-- TOAST CONTAINER -->
     <div id="toast-container"></div>
 
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen" class="fixed inset-0 bg-dark z-50 flex items-center justify-center">
+        <div class="text-center">
+            <div class="loading-spinner mx-auto mb-4"></div>
+            <p class="text-slate-400 text-sm">Ansluter till Convex...</p>
+        </div>
+    </div>
+
     <!-- APP CONTAINER -->
     <div id="app" class="flex-1 flex flex-col h-full overflow-hidden relative max-w-md mx-auto w-full bg-dark shadow-2xl sm:rounded-xl sm:my-4 sm:h-[95vh] sm:border sm:border-slate-700">
-        
-        <!-- HEADER (Visible in Seller/Admin modes) -->
-        <header id="main-header" class="hidden bg-dark/95 backdrop-blur-md border-b border-slate-700 p-4 z-20 sticky top-0 transition-all duration-300">
+
+        <!-- HEADER -->
+        <header id="main-header" class="hidden bg-dark/95 backdrop-blur-md border-b border-slate-700 p-4 z-20 sticky top-0">
             <div class="flex justify-between items-center">
                 <div class="flex items-center gap-3" onclick="app.router.go('profile')">
                     <div class="relative">
-                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Emma" id="header-avatar" alt="Avatar" class="w-10 h-10 rounded-full bg-slate-700 border-2 border-primary">
+                        <img src="" id="header-avatar" alt="Avatar" class="w-10 h-10 rounded-full bg-slate-700 border-2 border-primary">
                         <div class="absolute -bottom-1 -right-1 bg-gray-900 rounded-full p-0.5">
-                            <div class="level-badge text-[10px] font-bold text-white w-5 h-5 flex items-center justify-center rounded-full" id="header-level">3</div>
+                            <div class="level-badge text-[10px] font-bold text-white w-5 h-5 flex items-center justify-center rounded-full" id="header-level">1</div>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-bold text-sm leading-tight text-white" id="header-name">Emma Lindqvist</h2>
+                        <h2 class="font-bold text-sm leading-tight text-white" id="header-name">...</h2>
                         <div class="flex items-center gap-1 text-xs text-slate-400">
                             <i class="ph-fill ph-fire text-orange-500"></i>
-                            <span id="header-streak">5 dagar</span>
+                            <span id="header-streak">0 dagar</span>
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="flex items-center gap-3">
                     <div class="bg-slate-800 rounded-full px-3 py-1 flex items-center gap-2 border border-slate-700 cursor-pointer hover:bg-slate-700 transition" onclick="app.router.go('rewards')">
                         <i class="ph-fill ph-coin text-accent"></i>
-                        <!-- PHASE 2.1: Use Display Coins (2x) -->
-                        <span class="font-bold text-accent" id="header-coins">4 680</span>
+                        <span class="font-bold text-accent" id="header-coins">0</span>
                     </div>
                     <button class="relative p-2 rounded-full hover:bg-slate-800 transition" onclick="app.ui.showToast('Inga nya notiser', 'info')">
                         <i class="ph ph-bell text-xl text-slate-300"></i>
-                        <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full hidden" id="notification-dot"></span>
                     </button>
                 </div>
             </div>
             <!-- XP Bar -->
             <div class="mt-3 relative h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
-                <div id="header-xp-bar" class="absolute top-0 left-0 h-full bg-primary transition-all duration-1000 ease-out" style="width: 45%"></div>
+                <div id="header-xp-bar" class="absolute top-0 left-0 h-full bg-primary transition-all duration-1000 ease-out" style="width: 0%"></div>
             </div>
             <div class="flex justify-between text-[10px] text-slate-500 mt-1">
-                <span id="header-xp-current">XP: 4500</span>
-                <span id="header-xp-next">Next: 5000</span>
+                <span id="header-xp-current">XP: 0</span>
+                <span id="header-xp-next">Nästa: 1000</span>
             </div>
         </header>
 
         <!-- CONTENT AREA -->
-        <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar relative scroll-smooth pb-24">
-            <!-- Views injected here by JS -->
-        </main>
+        <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar relative scroll-smooth pb-24"></main>
 
-        <!-- BOTTOM NAV (Seller Mode) -->
+        <!-- BOTTOM NAV -->
         <nav id="bottom-nav" class="hidden absolute bottom-0 w-full bg-dark/95 backdrop-blur-md border-t border-slate-700 pb-safe z-30">
             <div class="grid grid-cols-5 h-16 items-center">
                 <button onclick="app.router.go('dashboard')" class="nav-btn group flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors" data-target="dashboard">
-                    <i class="ph ph-house text-2xl group-[.active]:ph-fill group-[.active]:text-primary transition-transform group-active:scale-90"></i>
+                    <i class="ph ph-house text-2xl group-[.active]:ph-fill group-[.active]:text-primary"></i>
                     <span class="text-[10px] font-medium">Hem</span>
                 </button>
                 <button onclick="app.router.go('catalog')" class="nav-btn group flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors" data-target="catalog">
-                    <i class="ph ph-storefront text-2xl group-[.active]:ph-fill group-[.active]:text-primary transition-transform group-active:scale-90"></i>
+                    <i class="ph ph-storefront text-2xl group-[.active]:ph-fill group-[.active]:text-primary"></i>
                     <span class="text-[10px] font-medium">Sälj</span>
                 </button>
-                <!-- QR Floating Action Button -->
                 <div class="relative -top-5">
-                    <button onclick="app.router.go('catalog')" class="w-14 h-14 bg-gradient-to-tr from-primary to-primaryDark rounded-full flex items-center justify-center shadow-lg shadow-primary/40 transition-transform hover:scale-105 active:scale-95 border-4 border-dark">
+                    <button onclick="app.router.go('catalog')" class="w-14 h-14 bg-gradient-to-tr from-primary to-primaryDark rounded-full flex items-center justify-center shadow-lg shadow-primary/40 hover:scale-105 active:scale-95 border-4 border-dark">
                         <i class="ph ph-qr-code text-white text-2xl"></i>
                     </button>
                 </div>
                 <button onclick="app.router.go('leaderboard')" class="nav-btn group flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors" data-target="leaderboard">
-                    <i class="ph ph-trophy text-2xl group-[.active]:ph-fill group-[.active]:text-primary transition-transform group-active:scale-90"></i>
+                    <i class="ph ph-trophy text-2xl group-[.active]:ph-fill group-[.active]:text-primary"></i>
                     <span class="text-[10px] font-medium">Topp</span>
                 </button>
                 <button onclick="app.router.go('rewards')" class="nav-btn group flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors" data-target="rewards">
-                    <i class="ph ph-gift text-2xl group-[.active]:ph-fill group-[.active]:text-primary transition-transform group-active:scale-90"></i>
+                    <i class="ph ph-gift text-2xl group-[.active]:ph-fill group-[.active]:text-primary"></i>
                     <span class="text-[10px] font-medium">Shop</span>
                 </button>
             </div>
         </nav>
-
     </div>
 
-    <!-- DEMO CONTROLS (Floating) -->
+    <!-- CONFIG PANEL (Dev) -->
     <div class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 opacity-50 hover:opacity-100 transition-opacity">
-        <button onclick="app.utils.resetData()" class="bg-red-900/80 text-white text-xs px-2 py-1 rounded backdrop-blur">Reset Data</button>
         <div class="bg-black/80 text-white text-xs p-2 rounded backdrop-blur border border-slate-700">
-            <p class="font-bold mb-1 text-gray-400 uppercase tracking-wider">Demo Mode</p>
-            <div class="flex gap-2">
-                <button onclick="app.auth.loginAs('seller')" class="hover:text-primary">Seller</button> | 
-                <button onclick="app.auth.loginAs('admin')" class="hover:text-primary">Admin</button> 
-            </div>
+            <p class="font-bold mb-1 text-gray-400 uppercase tracking-wider">Convex Mode</p>
+            <div id="convex-status" class="text-yellow-400">Connecting...</div>
         </div>
     </div>
 
-    <!-- JAVASCRIPT LOGIC -->
+    <!-- QR MODAL -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/90 backdrop-blur-sm p-4"></div>
+
     <script>
         /**
-         * COINFLOW CORE LOGIC - PHASE 2.1 (QUICKBUTIK & LEGAL UPDATE)
-         * Single File Architecture
+         * COINFLOW v3.0 - CONVEX EDITION
+         * Real-time backend with Convex
+         *
+         * Coin Economics: 100 SEK = 200 coins, 10 coins = 1 kr cash out
          */
+
+        // ===========================================
+        // CONVEX CONFIGURATION
+        // ===========================================
+
+        // Convex deployment URL
+        const CONVEX_URL = 'https://shocking-kiwi-964.convex.cloud';
+
+        // Demo mode fallback when Convex not configured
+        const USE_DEMO_MODE = !CONVEX_URL;
+
+        // Convex client (initialized later)
+        let convexClient = null;
+
+        // ===========================================
+        // APP STATE
+        // ===========================================
 
         const app = {
             state: {
                 currentUser: null,
                 view: 'login',
-                users: [],
                 products: [],
+                shopItems: [],
+                leaderboard: [],
                 transactions: [],
                 badges: [],
-                shopItems: [],
-                categories: ['Alla', 'Strumpor', 'Ljus', 'Kakor', 'Kryddor']
+                categories: ['Alla', 'Strumpor', 'Ljus', 'Kakor', 'Kryddor', 'Gadgets'],
+                isLoading: true,
             },
 
-            // --- DATA & STORE ---
-            store: {
-                init: () => {
-                    if (!localStorage.getItem('coinflow_v2.1_users')) {
-                        app.store.seed();
+            // ===========================================
+            // CONVEX INTEGRATION
+            // ===========================================
+
+            convex: {
+                init: async () => {
+                    if (USE_DEMO_MODE) {
+                        console.log('🎮 Demo mode - using mock data');
+                        document.getElementById('convex-status').textContent = 'Demo Mode';
+                        document.getElementById('convex-status').className = 'text-blue-400';
+                        app.demo.init();
+                        return;
                     }
-                    app.state.users = JSON.parse(localStorage.getItem('coinflow_v2.1_users'));
-                    app.state.products = JSON.parse(localStorage.getItem('coinflow_v2.1_products'));
-                    app.state.transactions = JSON.parse(localStorage.getItem('coinflow_v2.1_transactions'));
-                    app.state.shopItems = JSON.parse(localStorage.getItem('coinflow_v2.1_shopItems'));
-                    app.state.badges = JSON.parse(localStorage.getItem('coinflow_v2.1_badges'));
+
+                    try {
+                        convexClient = new Convex.ConvexClient(CONVEX_URL);
+                        document.getElementById('convex-status').textContent = 'Connected';
+                        document.getElementById('convex-status').className = 'text-green-400';
+                        console.log('✅ Convex connected');
+                    } catch (error) {
+                        console.error('Convex connection failed:', error);
+                        document.getElementById('convex-status').textContent = 'Error - Demo Mode';
+                        document.getElementById('convex-status').className = 'text-red-400';
+                        app.demo.init();
+                    }
                 },
 
-                seed: () => {
-                    // PHASE 2.1: Added sellerCode and savingsGoalId
-                    const mockUsers = [
-                        { id: "usr_001", name: "Emma Lindqvist", role: "seller", age: 16, sellerCode: "EMMA001", coins: 2340, xp: 4500, level: 3, streak: 5, avatar: "Emma", unlockedBadges: ['b1'], savingsGoalId: null },
-                        { id: "usr_002", name: "Liam Andersson", role: "seller", age: 15, sellerCode: "LIAM002", coins: 1200, xp: 2100, level: 2, streak: 2, avatar: "Liam", unlockedBadges: [], savingsGoalId: null },
-                        { id: "usr_003", name: "Admin User", role: "admin", age: 30, coins: 0, xp: 0, level: 99, streak: 0, avatar: "Jasper", unlockedBadges: [], savingsGoalId: null }
-                    ];
-
-                    // PHASE 2.1: Added qbVariantId for QuickButik
-                    const mockProducts = [
-                        { id: "p1", name: "Mysiga Vinterstrumpor", qbVariantId: "12345", price: 199, cost: 199, sellerCut: 65, image: "https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&q=80&w=300", category: "Strumpor" },
-                        { id: "p2", name: "Doftljus Vanilj", qbVariantId: "12346", price: 149, cost: 149, sellerCut: 45, image: "https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&q=80&w=300", category: "Ljus" },
-                        { id: "p3", name: "Chokladflarn Lyx", qbVariantId: "12347", price: 129, cost: 129, sellerCut: 40, image: "https://images.unsplash.com/photo-1499195333224-3ce974eecb47?auto=format&fit=crop&q=80&w=300", category: "Kakor" },
-                        { id: "p4", name: "Grillkrydda BBQ", qbVariantId: "12348", price: 99, cost: 99, sellerCut: 30, image: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&q=80&w=300", category: "Kryddor" },
-                        { id: "p5", name: "Powerbank Slim", qbVariantId: "12349", price: 299, cost: 299, sellerCut: 80, image: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&q=80&w=300", category: "Gadgets" },
-                    ];
-                    
-                    // PHASE 2.1: Added MacBook and Class Trip. NOTE: Prices are REAL coins.
-                    const mockShopItems = [
-                        { id: "s1", name: "Biobiljett", price: 1500, image: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&q=80&w=300", type: "item" },
-                        { id: "s2", name: "Spotify Giftcard", price: 1000, image: "https://images.unsplash.com/photo-1614680376593-902f74cf0d41?auto=format&fit=crop&q=80&w=300", type: "item" },
-                        { id: "s3", name: "Swish Utbetalning", price: 500, image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Swish_logo_%282020%29.svg/2048px-Swish_logo_%282020%29.svg.png", type: "cash", rate: 0.1 }, 
-                        { id: "s4", name: "AirPods Pro", price: 25000, image: "https://images.unsplash.com/photo-1588423771073-b8903fbb85b5?auto=format&fit=crop&q=80&w=300", type: "item" },
-                        { id: "s5", name: "MacBook Air M2", price: 80000, image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca4?auto=format&fit=crop&q=80&w=300", type: "item" },
-                        { id: "s6", name: "Klassresa Bidrag", price: 15000, image: "https://images.unsplash.com/photo-1533850595620-7b1711221751?auto=format&fit=crop&q=80&w=300", type: "goal" },
-                    ];
-
-                    const mockBadges = [
-                        { id: 'b1', name: 'Första Säljet', icon: '🚀', description: 'Du har gjort din första affär!' },
-                        { id: 'b2', name: 'Rich Kid', icon: '💰', description: 'Tjänat över 5000 coins.' },
-                        { id: 'b3', name: 'Streaker', icon: '🔥', description: 'Sålt 3 dagar i rad.' },
-                        { id: 'b4', name: 'Shopping Spree', icon: '🛍️', description: 'Köpt något i shoppen.' }
-                    ];
-
-                    localStorage.setItem('coinflow_v2.1_users', JSON.stringify(mockUsers));
-                    localStorage.setItem('coinflow_v2.1_products', JSON.stringify(mockProducts));
-                    localStorage.setItem('coinflow_v2.1_transactions', JSON.stringify([]));
-                    localStorage.setItem('coinflow_v2.1_shopItems', JSON.stringify(mockShopItems));
-                    localStorage.setItem('coinflow_v2.1_badges', JSON.stringify(mockBadges));
+                // Query wrapper
+                query: async (fn, args = {}) => {
+                    if (USE_DEMO_MODE) return app.demo.query(fn, args);
+                    return await convexClient.query(fn, args);
                 },
 
-                save: () => {
-                    localStorage.setItem('coinflow_v2.1_users', JSON.stringify(app.state.users));
-                    localStorage.setItem('coinflow_v2.1_products', JSON.stringify(app.state.products));
-                    localStorage.setItem('coinflow_v2.1_transactions', JSON.stringify(app.state.transactions));
-                    
-                    if (app.state.currentUser) {
-                        const updatedUser = app.state.users.find(u => u.id === app.state.currentUser.id);
-                        app.state.currentUser = updatedUser;
-                        app.ui.updateHeader();
-                    }
+                // Mutation wrapper
+                mutation: async (fn, args = {}) => {
+                    if (USE_DEMO_MODE) return app.demo.mutation(fn, args);
+                    return await convexClient.mutation(fn, args);
+                },
+
+                // Subscribe to real-time updates
+                subscribe: (fn, args, callback) => {
+                    if (USE_DEMO_MODE) return () => {};
+                    return convexClient.onUpdate(fn, args, callback);
                 }
             },
 
-            // --- AUTH & ROLES ---
-            auth: {
-                loginAs: (role) => {
-                    let user;
-                    if (role === 'seller') user = app.state.users[0]; 
-                    if (role === 'admin') user = app.state.users[2]; 
+            // ===========================================
+            // DEMO MODE (Fallback)
+            // ===========================================
 
-                    app.state.currentUser = user;
-                    app.router.go(role === 'admin' ? 'admin_dash' : 'dashboard');
-                    app.ui.showToast(`Inloggad som ${user.name}`, 'success');
+            demo: {
+                data: {
+                    sellers: [],
+                    products: [],
+                    shopItems: [],
+                    badges: [],
+                    transactions: [],
                 },
+
+                init: () => {
+                    // Seed demo data
+                    app.demo.data.sellers = [
+                        { _id: 's1', email: 'emma@test.com', name: 'Emma Lindqvist', coins: 2340, xp: 4500, level: 5, salesCount: 23, referralCode: 'EMMA01', streak: 5, avatar: 'Emma' },
+                        { _id: 's2', email: 'liam@test.com', name: 'Liam Andersson', coins: 1200, xp: 2100, level: 3, salesCount: 12, referralCode: 'LIAM02', streak: 2, avatar: 'Liam' },
+                        { _id: 's3', email: 'olivia@test.com', name: 'Olivia Svensson', coins: 3500, xp: 5200, level: 6, salesCount: 31, referralCode: 'OLIV03', streak: 7, avatar: 'Olivia' },
+                    ];
+
+                    app.demo.data.products = [
+                        { _id: 'p1', name: 'Mysiga Vinterstrumpor', qbVariantId: '12345', price: 199, sellerCut: 130, image: 'https://images.unsplash.com/photo-1552902865-b72c031ac5ea?auto=format&fit=crop&q=80&w=300', category: 'Strumpor', active: true },
+                        { _id: 'p2', name: 'Doftljus Vanilj', qbVariantId: '12346', price: 149, sellerCut: 90, image: 'https://images.unsplash.com/photo-1603006905003-be475563bc59?auto=format&fit=crop&q=80&w=300', category: 'Ljus', active: true },
+                        { _id: 'p3', name: 'Chokladflarn Lyx', qbVariantId: '12347', price: 129, sellerCut: 80, image: 'https://images.unsplash.com/photo-1499195333224-3ce974eecb47?auto=format&fit=crop&q=80&w=300', category: 'Kakor', active: true },
+                        { _id: 'p4', name: 'Grillkrydda BBQ', qbVariantId: '12348', price: 99, sellerCut: 60, image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&q=80&w=300', category: 'Kryddor', active: true },
+                        { _id: 'p5', name: 'Powerbank Slim', qbVariantId: '12349', price: 299, sellerCut: 160, image: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&q=80&w=300', category: 'Gadgets', active: true },
+                    ];
+
+                    app.demo.data.shopItems = [
+                        { _id: 'sh1', name: 'Biobiljett', price: 1500, image: 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&q=80&w=300', type: 'item', active: true },
+                        { _id: 'sh2', name: 'Spotify Giftcard', price: 1000, image: 'https://images.unsplash.com/photo-1614680376593-902f74cf0d41?auto=format&fit=crop&q=80&w=300', type: 'item', active: true },
+                        { _id: 'sh3', name: 'Swish 50 kr', price: 500, image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Swish_logo_%282020%29.svg/2048px-Swish_logo_%282020%29.svg.png', type: 'cash', active: true },
+                        { _id: 'sh4', name: 'AirPods Pro', price: 25000, image: 'https://images.unsplash.com/photo-1588423771073-b8903fbb85b5?auto=format&fit=crop&q=80&w=300', type: 'item', active: true },
+                        { _id: 'sh5', name: 'MacBook Air M2', price: 80000, image: 'https://images.unsplash.com/photo-1517336714731-489689fd1ca4?auto=format&fit=crop&q=80&w=300', type: 'item', active: true },
+                    ];
+
+                    app.demo.data.badges = [
+                        { _id: 'b1', name: 'Första Säljet', icon: '🚀', description: 'Din första affär!' },
+                        { _id: 'b2', name: 'Fem i Rad', icon: '⭐', description: '5 produkter sålda' },
+                        { _id: 'b3', name: 'Rich Kid', icon: '💎', description: 'Över 5000 coins' },
+                    ];
+                },
+
+                query: async (fn, args) => {
+                    await new Promise(r => setTimeout(r, 100)); // Simulate latency
+
+                    if (fn === 'products:getAll') return app.demo.data.products;
+                    if (fn === 'shop:getAll') return app.demo.data.shopItems;
+                    if (fn === 'badges:getAll') return app.demo.data.badges;
+                    if (fn === 'sellers:getLeaderboard') {
+                        return app.demo.data.sellers
+                            .sort((a, b) => b.xp - a.xp)
+                            .map((s, i) => ({ rank: i + 1, ...s }));
+                    }
+                    if (fn === 'sellers:getByEmail') {
+                        return app.demo.data.sellers.find(s => s.email === args.email);
+                    }
+                    if (fn === 'transactions:getBySeller') {
+                        return app.demo.data.transactions.filter(t => t.sellerId === args.sellerId);
+                    }
+                    if (fn === 'referrals:getFriendsProgress') return [];
+
+                    return null;
+                },
+
+                mutation: async (fn, args) => {
+                    await new Promise(r => setTimeout(r, 200)); // Simulate latency
+
+                    if (fn === 'sellers:create') {
+                        const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+                        const newSeller = {
+                            _id: 's' + Date.now(),
+                            ...args,
+                            coins: 0, xp: 0, level: 1, salesCount: 0,
+                            referralCode: code, streak: 0, avatar: args.name.split(' ')[0]
+                        };
+                        app.demo.data.sellers.push(newSeller);
+                        return { sellerId: newSeller._id, referralCode: code };
+                    }
+
+                    if (fn === 'shop:purchase') {
+                        const seller = app.demo.data.sellers.find(s => s._id === args.sellerId);
+                        const item = app.demo.data.shopItems.find(i => i._id === args.itemId);
+                        if (seller && item && seller.coins >= item.price) {
+                            seller.coins -= item.price;
+                            return { success: true, newBalance: seller.coins, itemName: item.name };
+                        }
+                        throw new Error('Insufficient coins');
+                    }
+
+                    return { success: true };
+                }
+            },
+
+            // ===========================================
+            // AUTH
+            // ===========================================
+
+            auth: {
+                login: async (email) => {
+                    try {
+                        const seller = await app.convex.query('sellers:getByEmail', { email });
+                        if (seller) {
+                            app.state.currentUser = seller;
+                            app.ui.updateHeader();
+                            app.router.go('dashboard');
+                            app.ui.showToast(`Välkommen tillbaka, ${seller.name}!`, 'success');
+                        } else {
+                            app.ui.showToast('Användare hittades inte', 'error');
+                        }
+                    } catch (error) {
+                        app.ui.showToast('Inloggning misslyckades', 'error');
+                    }
+                },
+
+                register: async (name, email) => {
+                    try {
+                        const result = await app.convex.mutation('sellers:create', { name, email });
+                        const seller = await app.convex.query('sellers:getByEmail', { email });
+                        app.state.currentUser = seller;
+                        app.ui.updateHeader();
+                        app.router.go('dashboard');
+                        app.ui.showToast(`Välkommen ${name}! Din kod: ${result.referralCode}`, 'success');
+                        app.ui.triggerConfetti();
+                    } catch (error) {
+                        app.ui.showToast('Registrering misslyckades', 'error');
+                    }
+                },
+
+                demoLogin: async () => {
+                    // Quick login as first demo user
+                    const seller = app.demo.data.sellers[0];
+                    app.state.currentUser = seller;
+                    app.ui.updateHeader();
+                    app.router.go('dashboard');
+                    app.ui.showToast(`Demo: Inloggad som ${seller.name}`, 'success');
+                },
+
                 logout: () => {
                     app.state.currentUser = null;
                     app.router.go('login');
                 }
             },
 
-            // --- ROUTER & UI RENDERER ---
+            // ===========================================
+            // ROUTER
+            // ===========================================
+
             router: {
-                go: (viewName, params = {}) => {
+                go: async (viewName, params = {}) => {
                     app.state.view = viewName;
-                    
+
                     const header = document.getElementById('main-header');
                     const nav = document.getElementById('bottom-nav');
                     const content = document.getElementById('main-content');
-                    
-                    content.innerHTML = ''; 
+
+                    content.innerHTML = '<div class="flex items-center justify-center h-full"><div class="loading-spinner"></div></div>';
                     content.scrollTop = 0;
 
-                    // Header/Nav visibility logic
-                    if (['login', 'onboarding', 'terms_acceptance'].includes(viewName)) {
+                    // Header/Nav visibility
+                    if (['login', 'register'].includes(viewName)) {
                         header.classList.add('hidden');
-                        nav.classList.add('hidden');
-                    } else if (viewName === 'admin_dash') {
-                        header.classList.remove('hidden');
                         nav.classList.add('hidden');
                     } else {
                         header.classList.remove('hidden');
@@ -347,8 +447,9 @@
                         app.ui.updateNav(viewName);
                     }
 
+                    // Render view
                     if (app.views[viewName]) {
-                        content.innerHTML = app.views[viewName](params);
+                        content.innerHTML = await app.views[viewName](params);
                         if (app.listeners[viewName]) app.listeners[viewName](params);
                     } else {
                         content.innerHTML = `<div class="p-10 text-center">Vy saknas: ${viewName}</div>`;
@@ -358,46 +459,35 @@
                 }
             },
 
-            // --- UI HELPERS ---
+            // ===========================================
+            // UI HELPERS
+            // ===========================================
+
             ui: {
-                // PHASE 2.1: Double Valuation Logic
-                // Stores real value (2340), displays 2x (4680)
-                getDisplayCoins: (realValue) => {
-                    return Math.floor(realValue * 2).toLocaleString();
-                },
+                formatCoins: (coins) => coins.toLocaleString('sv-SE'),
+                formatCurrency: (val) => new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 }).format(val),
 
                 updateHeader: () => {
-                    if (!app.state.currentUser) return;
                     const u = app.state.currentUser;
-                    document.getElementById('header-name').innerText = u.name;
+                    if (!u) return;
+
+                    document.getElementById('header-name').textContent = u.name;
                     document.getElementById('header-avatar').src = `https://api.dicebear.com/7.x/avataaars/svg?seed=${u.avatar}`;
-                    
-                    // Update to use display coins
-                    document.getElementById('header-coins').innerText = app.ui.getDisplayCoins(u.coins);
-                    
-                    document.getElementById('header-level').innerText = u.level;
-                    document.getElementById('header-streak').innerText = u.streak + " dagar";
-                    
-                    const xpForNext = u.level * 2000;
-                    const xpPercent = (u.xp / xpForNext) * 100;
-                    document.getElementById('header-xp-bar').style.width = `${Math.min(xpPercent, 100)}%`;
-                    document.getElementById('header-xp-current').innerText = `XP: ${u.xp}`;
-                    document.getElementById('header-xp-next').innerText = `Next: ${xpForNext}`;
+                    document.getElementById('header-coins').textContent = app.ui.formatCoins(u.coins);
+                    document.getElementById('header-level').textContent = u.level;
+                    document.getElementById('header-streak').textContent = u.streak + ' dagar';
+
+                    const xpForNext = u.level * 1000;
+                    const xpPercent = (u.xp % 1000) / 10;
+                    document.getElementById('header-xp-bar').style.width = `${xpPercent}%`;
+                    document.getElementById('header-xp-current').textContent = `XP: ${u.xp}`;
+                    document.getElementById('header-xp-next').textContent = `Nästa: ${xpForNext}`;
                 },
+
                 updateNav: (activeTarget) => {
                     document.querySelectorAll('.nav-btn').forEach(btn => {
-                        if (btn.dataset.target === activeTarget) btn.classList.add('active', 'text-primary');
-                        else btn.classList.remove('active', 'text-primary');
-                    });
-                },
-                formatCurrency: (val) => new Intl.NumberFormat('sv-SE', { style: 'currency', currency: 'SEK', maximumFractionDigits: 0 }).format(val),
-                
-                triggerConfetti: () => {
-                    confetti({
-                        particleCount: 100,
-                        spread: 70,
-                        origin: { y: 0.6 },
-                        colors: ['#8B5CF6', '#10B981', '#F59E0B']
+                        btn.classList.toggle('active', btn.dataset.target === activeTarget);
+                        btn.classList.toggle('text-primary', btn.dataset.target === activeTarget);
                     });
                 },
 
@@ -405,13 +495,14 @@
                     const container = document.getElementById('toast-container');
                     const toast = document.createElement('div');
                     toast.className = 'toast';
-                    
-                    let icon = 'ph-info';
-                    let color = 'text-blue-400';
-                    if (type === 'success') { icon = 'ph-check-circle'; color = 'text-green-400'; }
-                    if (type === 'coin') { icon = 'ph-coin'; color = 'text-yellow-400'; }
-                    if (type === 'badge') { icon = 'ph-medal'; color = 'text-purple-400'; }
-                    if (type === 'error') { icon = 'ph-warning-circle'; color = 'text-red-400'; }
+
+                    const icons = {
+                        info: ['ph-info', 'text-blue-400'],
+                        success: ['ph-check-circle', 'text-green-400'],
+                        error: ['ph-warning-circle', 'text-red-400'],
+                        coin: ['ph-coin', 'text-yellow-400'],
+                    };
+                    const [icon, color] = icons[type] || icons.info;
 
                     toast.innerHTML = `
                         <i class="ph-fill ${icon} ${color} text-xl"></i>
@@ -425,55 +516,35 @@
                     }, 3000);
                 },
 
-                showBankID: (callback) => {
-                    const overlay = document.createElement('div');
-                    overlay.className = "fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 fade-in";
-                    overlay.innerHTML = `
-                        <div class="bg-[#181818] w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl relative">
-                            <div class="p-8 flex flex-col items-center gap-6">
-                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/BankID_logo.svg/2560px-BankID_logo.svg.png" class="h-12 invert">
-                                <div class="text-center">
-                                    <h3 class="text-white font-bold text-lg mb-2">Signering</h3>
-                                    <p class="text-slate-400 text-sm">Jag bekräftar min identitet.</p>
-                                </div>
-                                <div class="w-16 h-16 border-4 border-slate-700 border-t-primary rounded-full animate-spin"></div>
-                                <button id="cancel-bid" class="text-slate-500 text-sm mt-4">Avbryt</button>
-                            </div>
-                        </div>
-                    `;
-                    document.body.appendChild(overlay);
-
-                    setTimeout(() => {
-                        overlay.remove();
-                        callback();
-                    }, 2000); // Simulate 2s delay
-
-                    document.getElementById('cancel-bid').onclick = () => overlay.remove();
+                triggerConfetti: () => {
+                    confetti({
+                        particleCount: 100, spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#8B5CF6', '#10B981', '#F59E0B']
+                    });
                 },
 
-                renderMiniChart: (data) => {
+                renderChart: (data) => {
                     const max = Math.max(...data, 10);
                     const points = data.map((val, i) => {
                         const x = (i / (data.length - 1)) * 100;
                         const y = 100 - (val / max) * 100;
                         return `${x},${y}`;
                     }).join(' ');
-                    
+
                     return `
                         <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible" preserveAspectRatio="none">
                             <path d="M0,100 ${points} 100,100" fill="rgba(139, 92, 246, 0.2)" />
                             <polyline points="${points}" fill="none" stroke="#8B5CF6" stroke-width="2" vector-effect="non-scaling-stroke" />
-                            ${data.map((val, i) => {
-                                const x = (i / (data.length - 1)) * 100;
-                                const y = 100 - (val / max) * 100;
-                                return `<circle cx="${x}" cy="${y}" r="2" class="fill-white" />`;
-                            }).join('')}
                         </svg>
                     `;
                 }
             },
 
-            // --- VIEW TEMPLATES ---
+            // ===========================================
+            // VIEWS
+            // ===========================================
+
             views: {
                 login: () => `
                     <div class="h-full flex flex-col justify-center items-center p-8 bg-gradient-to-br from-dark to-slate-900 slide-up">
@@ -486,193 +557,95 @@
                         </div>
 
                         <div class="w-full space-y-4">
-                            <button onclick="app.router.go('onboarding')" class="w-full bg-white text-dark font-bold py-4 rounded-xl shadow-lg hover:scale-[1.02] transition-transform flex justify-center items-center gap-2">
-                                Börja sälja
-                                <i class="ph-bold ph-arrow-right"></i>
+                            <button onclick="app.router.go('register')" class="w-full bg-white text-dark font-bold py-4 rounded-xl shadow-lg hover:scale-[1.02] transition-transform flex justify-center items-center gap-2">
+                                Börja sälja <i class="ph-bold ph-arrow-right"></i>
                             </button>
-                            <button onclick="app.auth.loginAs('seller')" class="w-full bg-slate-800 text-white font-semibold py-4 rounded-xl border border-slate-700 hover:bg-slate-750 transition-colors">
-                                Logga in
+                            <button onclick="app.auth.demoLogin()" class="w-full bg-slate-800 text-white font-semibold py-4 rounded-xl border border-slate-700 hover:bg-slate-750 transition-colors">
+                                Demo Login
                             </button>
                         </div>
-                        <div class="mt-8 text-slate-500 text-xs">V2.1 - QuickButik Integration</div>
+
+                        <div class="mt-8 text-slate-500 text-xs">v3.0 - Convex Edition</div>
                     </div>
                 `,
 
-                // PHASE 2.1: Updated Onboarding with SSN & Age Validation
-                onboarding: () => `
+                register: () => `
                     <div class="p-6 slide-up h-full flex flex-col">
-                        <button onclick="app.router.go('login')" class="mb-6 text-slate-400 self-start"><i class="ph-bold ph-arrow-left"></i> Tillbaka</button>
-                        <h2 class="text-2xl font-bold mb-2">Vem är du?</h2>
-                        <p class="text-slate-400 mb-6 text-sm">Vi behöver verifiera din ålder.</p>
+                        <button onclick="app.router.go('login')" class="mb-6 text-slate-400 self-start">
+                            <i class="ph-bold ph-arrow-left"></i> Tillbaka
+                        </button>
+                        <h2 class="text-2xl font-bold mb-2">Skapa konto</h2>
+                        <p class="text-slate-400 mb-6 text-sm">Fyll i dina uppgifter för att börja sälja.</p>
 
                         <div class="space-y-4 flex-1">
                             <div>
                                 <label class="block text-sm font-medium mb-2 text-slate-300">Ditt namn</label>
-                                <input type="text" placeholder="Förnamn Efternamn" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-4 text-white focus:border-primary outline-none transition">
+                                <input type="text" id="reg-name" placeholder="Förnamn Efternamn" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-4 text-white focus:border-primary outline-none transition">
                             </div>
-
                             <div>
-                                <label class="block text-sm font-medium mb-2 text-slate-300">Personnummer</label>
-                                <input type="tel" id="ssn-input" placeholder="ÅÅMMDD-XXXX" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-4 text-white focus:border-primary outline-none transition">
-                                <p class="text-xs text-slate-500 mt-2">Används endast för åldersverifiering.</p>
+                                <label class="block text-sm font-medium mb-2 text-slate-300">E-post</label>
+                                <input type="email" id="reg-email" placeholder="din@email.com" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-4 text-white focus:border-primary outline-none transition">
                             </div>
                         </div>
 
-                        <button onclick="app.logic.validateAge()" class="w-full mt-8 bg-primary text-white font-bold py-4 rounded-xl shadow-lg hover:bg-primaryDark transition">
-                            Nästa steg <i class="ph-bold ph-arrow-right inline-block ml-1"></i>
+                        <button onclick="app.logic.register()" class="w-full mt-8 bg-primary text-white font-bold py-4 rounded-xl shadow-lg hover:bg-primaryDark transition">
+                            Skapa konto <i class="ph-bold ph-arrow-right inline-block ml-1"></i>
                         </button>
                     </div>
                 `,
 
-                // PHASE 2.1: New Legal Terms View
-                terms_acceptance: (params) => {
-                    const isMinor = params.isMinor;
-                    return `
-                    <div class="p-6 slide-up h-full flex flex-col">
-                        <h2 class="text-2xl font-bold mb-2">Viktigt innan vi startar</h2>
-                        <div class="bg-slate-800/50 rounded-xl p-4 border border-slate-700 mb-6 text-sm text-slate-300 space-y-3">
-                            <p>Du är på väg att starta din säljresa med CoinFlow. Läs noga:</p>
-                            <ul class="list-disc pl-4 space-y-1 text-xs text-slate-400">
-                                <li>CoinFlow är <strong>INTE</strong> ett anställningsförhållande.</li>
-                                <li>Coins är bonuspoäng som kan bytas mot premier.</li>
-                                <li>Inga dolda avgifter eller kostnader.</li>
-                                ${isMinor ? '<li class="text-orange-400">Då du är under 18 år krävs målsmans godkännande i nästa steg (simulerat).</li>' : ''}
-                            </ul>
-                        </div>
-
-                        <div class="space-y-4 mb-8">
-                            <label class="flex items-start gap-3 cursor-pointer group">
-                                <input type="checkbox" id="term-1" class="mt-1 w-5 h-5 rounded border-slate-600 bg-slate-800 text-primary focus:ring-primary custom-checkbox transition">
-                                <span class="text-sm text-slate-300">Jag förstår att detta inte är en anställning.</span>
-                            </label>
-                            <label class="flex items-start gap-3 cursor-pointer group">
-                                <input type="checkbox" id="term-2" class="mt-1 w-5 h-5 rounded border-slate-600 bg-slate-800 text-primary focus:ring-primary custom-checkbox transition">
-                                <span class="text-sm text-slate-300">Jag har läst och godkänner användarvillkoren.</span>
-                            </label>
-                        </div>
-
-                        <div class="mt-auto">
-                            <button id="terms-btn" onclick="app.logic.acceptTerms(${isMinor})" disabled class="w-full bg-slate-700 text-slate-400 font-bold py-4 rounded-xl transition disabled:opacity-50 disabled:cursor-not-allowed">
-                                Signera med BankID
-                            </button>
-                        </div>
-                    </div>
-                    `;
-                },
-
-                dashboard: () => {
+                dashboard: async () => {
                     const u = app.state.currentUser;
-                    const recentSales = app.state.transactions.filter(t => t.sellerId === u.id).slice(0, 3);
-                    const myBadges = app.state.badges.filter(b => u.unlockedBadges.includes(b.id));
-
-                    // PHASE 2.1: Calculated Stats
-                    const oneWeekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
-                    const weeklySales = app.state.transactions.filter(t => t.sellerId === u.id && t.timestamp > oneWeekAgo);
-                    const weeklyRevenue = weeklySales.reduce((acc, t) => acc + t.price, 0);
-                    
-                    // Simple Mock data for chart
-                    const chartData = [2, 5, 3, 8, 4, 9, u.sales % 10 + 2]; 
-
-                    // PHASE 2.1: Savings Goal Logic
-                    let savingsHtml = '';
-                    if (u.savingsGoalId) {
-                        const goalItem = app.state.shopItems.find(i => i.id === u.savingsGoalId);
-                        if (goalItem) {
-                            const progress = Math.min((u.coins / goalItem.price) * 100, 100);
-                            savingsHtml = `
-                                <div class="bg-slate-800 rounded-2xl p-4 border border-slate-700 mb-6">
-                                    <div class="flex justify-between items-center mb-2">
-                                        <div class="flex items-center gap-2">
-                                            <i class="ph-fill ph-target text-accent"></i>
-                                            <span class="text-xs font-bold text-slate-300">Sparar till: ${goalItem.name}</span>
-                                        </div>
-                                        <span class="text-xs text-white font-bold">${Math.floor(progress)}%</span>
-                                    </div>
-                                    <div class="h-2 bg-slate-700 rounded-full overflow-hidden">
-                                        <div class="h-full bg-gradient-to-r from-accent to-yellow-300 transition-all duration-1000" style="width: ${progress}%"></div>
-                                    </div>
-                                    <div class="text-[10px] text-slate-500 mt-1 text-right">
-                                        ${app.ui.getDisplayCoins(u.coins)} / ${app.ui.getDisplayCoins(goalItem.price)} Coins
-                                    </div>
-                                </div>
-                            `;
-                        }
-                    }
+                    const transactions = await app.convex.query('transactions:getBySeller', { sellerId: u._id });
+                    const recentSales = transactions.slice(0, 3);
+                    const chartData = [2, 5, 3, 8, 4, 9, 6];
 
                     return `
                     <div class="p-6 space-y-6 fade-in pb-32">
-                        
-                        <!-- PHASE 2.1: Savings Goal -->
-                        ${savingsHtml}
-
                         <!-- Quick Actions -->
                         <div class="grid grid-cols-2 gap-4">
                             <button onclick="app.router.go('catalog')" class="bg-gradient-to-br from-primary to-primaryDark p-4 rounded-2xl relative overflow-hidden group shadow-lg shadow-primary/20">
                                 <div class="absolute top-0 right-0 p-4 opacity-20 group-hover:scale-110 transition"><i class="ph-fill ph-qr-code text-5xl"></i></div>
-                                <div class="relative z-10"><div class="text-primary-100 text-xs font-medium mb-1">Säljläge</div><div class="font-bold text-lg leading-tight">Visa Produkter</div></div>
+                                <div class="relative z-10">
+                                    <div class="text-primary-100 text-xs font-medium mb-1">Säljläge</div>
+                                    <div class="font-bold text-lg leading-tight">Visa Produkter</div>
+                                </div>
                             </button>
                             <button onclick="app.router.go('rewards')" class="bg-gradient-to-br from-slate-800 to-slate-900 p-4 rounded-2xl border border-slate-700 relative overflow-hidden group">
                                 <div class="absolute top-0 right-0 p-4 opacity-10 group-hover:scale-110 transition"><i class="ph-fill ph-gift text-5xl"></i></div>
-                                <div class="relative z-10"><div class="text-accent text-xs font-bold mb-1">Spendera</div><div class="font-bold text-lg leading-tight text-white">Shoppen</div></div>
+                                <div class="relative z-10">
+                                    <div class="text-accent text-xs font-bold mb-1">Spendera</div>
+                                    <div class="font-bold text-lg leading-tight text-white">Shoppen</div>
+                                </div>
                             </button>
                         </div>
 
-                        <!-- PHASE 2.1: Sales Academy Placeholder -->
-                        <div class="bg-slate-800 p-4 rounded-2xl border border-slate-700 flex items-center justify-between cursor-pointer hover:bg-slate-750 transition" onclick="app.ui.showToast('Kommer snart i Fas 3!', 'info')">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-blue-500/10 flex items-center justify-center text-blue-400">
-                                    <i class="ph-fill ph-graduation-cap text-xl"></i>
-                                </div>
-                                <div>
-                                    <div class="font-bold text-sm text-white">Sales Academy</div>
-                                    <div class="text-xs text-slate-400">Lär dig sälja som ett proffs</div>
-                                </div>
-                            </div>
-                            <i class="ph-bold ph-caret-right text-slate-500"></i>
-                        </div>
-
-                        <!-- PHASE 2.1: Refer a Friend -->
+                        <!-- Refer a Friend -->
                         <div class="bg-gradient-to-r from-pink-500/10 to-purple-500/10 border border-pink-500/20 p-4 rounded-2xl">
                             <div class="flex justify-between items-start mb-2">
                                 <h3 class="font-bold text-white text-sm">Värva en vän</h3>
-                                <span class="bg-pink-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">+50 Coins</span>
+                                <span class="bg-pink-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">+100 Coins</span>
                             </div>
-                            <p class="text-xs text-slate-400 mb-3">Få bonus när din vän gör sitt första sälj.</p>
+                            <p class="text-xs text-slate-400 mb-3">Din kod: <span class="font-mono text-primary font-bold">${u.referralCode}</span></p>
                             <button onclick="app.logic.copyReferral()" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs font-bold py-2 rounded-lg transition flex items-center justify-center gap-2">
                                 <i class="ph-bold ph-copy"></i> Kopiera länk
                             </button>
                         </div>
 
-                        <!-- Stats Chart Card with Phase 2.1 Updates -->
-                        <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 relative overflow-hidden">
-                            <div class="flex justify-between items-center mb-4 relative z-10">
+                        <!-- Stats Chart -->
+                        <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700">
+                            <div class="flex justify-between items-center mb-4">
                                 <div>
                                     <h3 class="font-bold text-slate-200">Prestanda</h3>
-                                    <div class="text-[10px] text-slate-400">Denna vecka: <span class="text-white font-bold">${app.ui.formatCurrency(weeklyRevenue)}</span> sålt</div>
+                                    <div class="text-[10px] text-slate-400">${u.salesCount} försäljningar totalt</div>
                                 </div>
-                                <div class="flex gap-4">
-                                    <div class="text-right">
-                                        <div class="text-xs text-slate-400">Coins</div>
-                                        <div class="font-bold text-accent">${app.ui.getDisplayCoins(u.coins)}</div>
-                                    </div>
+                                <div class="text-right">
+                                    <div class="text-xs text-slate-400">Coins</div>
+                                    <div class="font-bold text-accent">${app.ui.formatCoins(u.coins)}</div>
                                 </div>
                             </div>
                             <div class="h-16 w-full opacity-80">
-                                ${app.ui.renderMiniChart(chartData)}
-                            </div>
-                        </div>
-
-                        <!-- Badges Section -->
-                        <div>
-                            <h3 class="font-bold text-slate-300 mb-3 text-xs uppercase tracking-wide">Dina Badges (${myBadges.length})</h3>
-                            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-                                ${myBadges.map(b => `
-                                    <div class="min-w-[80px] bg-slate-800 p-3 rounded-xl border border-slate-700 flex flex-col items-center gap-2">
-                                        <div class="text-2xl animate-bounce-short">${b.icon}</div>
-                                        <div class="text-[10px] text-center font-bold text-slate-300 leading-tight">${b.name}</div>
-                                    </div>
-                                `).join('')}
-                                ${myBadges.length === 0 ? '<div class="text-sm text-slate-500 italic">Sälj mer för att låsa upp badges!</div>' : ''}
+                                ${app.ui.renderChart(chartData)}
                             </div>
                         </div>
 
@@ -680,17 +653,25 @@
                         <div>
                             <h3 class="font-bold text-slate-300 mb-3 text-xs uppercase tracking-wide">Senaste Händelser</h3>
                             ${recentSales.length === 0 ? `
-                                <div class="text-center py-8 bg-slate-800/50 rounded-xl border border-slate-700/50 border-dashed"><p class="text-slate-500 text-sm">Inget än...</p></div>
+                                <div class="text-center py-8 bg-slate-800/50 rounded-xl border border-slate-700/50 border-dashed">
+                                    <p class="text-slate-500 text-sm">Inga försäljningar än...</p>
+                                </div>
                             ` : `
                                 <div class="space-y-3">
                                     ${recentSales.map(t => `
                                         <div class="bg-slate-800 p-3 rounded-xl flex items-center justify-between border border-slate-700">
                                             <div class="flex items-center gap-3">
-                                                <div class="w-10 h-10 bg-green-900/30 rounded-full flex items-center justify-center text-green-400"><i class="ph-fill ph-check"></i></div>
-                                                <div><div class="font-bold text-sm text-white">${t.productName}</div><div class="text-xs text-slate-500">Nyss</div></div>
+                                                <div class="w-10 h-10 bg-green-900/30 rounded-full flex items-center justify-center text-green-400">
+                                                    <i class="ph-fill ph-check"></i>
+                                                </div>
+                                                <div>
+                                                    <div class="font-bold text-sm text-white">${t.productName}</div>
+                                                    <div class="text-xs text-slate-500">Nyss</div>
+                                                </div>
                                             </div>
-                                            <!-- PHASE 2.1: Display Coins -->
-                                            <div class="text-right"><div class="font-bold text-accent text-sm">+${app.ui.getDisplayCoins(t.coins)} C</div></div>
+                                            <div class="text-right">
+                                                <div class="font-bold text-accent text-sm">+${t.coinsAwarded} C</div>
+                                            </div>
                                         </div>
                                     `).join('')}
                                 </div>
@@ -700,59 +681,61 @@
                     `;
                 },
 
-                catalog: () => {
-                    const products = app.state.products;
+                catalog: async () => {
+                    const products = await app.convex.query('products:getAll');
+                    const u = app.state.currentUser;
+
                     return `
                     <div class="p-6 pb-32 fade-in">
                         <h2 class="text-2xl font-bold mb-4">Säljkatalog</h2>
                         <div class="flex gap-2 overflow-x-auto no-scrollbar mb-6 pb-2">
                             ${app.state.categories.map((cat, i) => `
-                                <button class="px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition ${i === 0 ? 'bg-white text-dark' : 'bg-slate-800 text-slate-400 border border-slate-700'}">${cat}</button>
+                                <button onclick="app.logic.filterCategory('${cat}')" class="cat-btn px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition ${i === 0 ? 'bg-white text-dark' : 'bg-slate-800 text-slate-400 border border-slate-700'}" data-cat="${cat}">${cat}</button>
                             `).join('')}
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
+                        <div id="products-grid" class="grid grid-cols-2 gap-4">
                             ${products.map(p => `
-                                <div class="bg-slate-800 rounded-xl overflow-hidden border border-slate-700 flex flex-col h-full group">
+                                <div class="product-card bg-slate-800 rounded-xl overflow-hidden border border-slate-700 flex flex-col h-full group" data-category="${p.category}">
                                     <div class="h-32 bg-slate-700 relative overflow-hidden">
                                         <img src="${p.image}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
-                                        <!-- PHASE 2.1: Display Coins -->
-                                        <div class="absolute top-2 right-2 bg-black/60 backdrop-blur px-2 py-1 rounded text-[10px] font-bold text-accent">${app.ui.getDisplayCoins(p.sellerCut)} Coins</div>
+                                        <div class="absolute top-2 right-2 bg-black/60 backdrop-blur px-2 py-1 rounded text-[10px] font-bold text-accent">${p.sellerCut} Coins</div>
                                     </div>
                                     <div class="p-3 flex-1 flex flex-col">
                                         <h3 class="font-bold text-sm mb-1 leading-tight">${p.name}</h3>
                                         <div class="text-xs text-slate-400 mb-3">${p.price} kr</div>
-                                        <button onclick="app.logic.generateQR('${p.id}')" class="mt-auto w-full bg-slate-700 hover:bg-primary hover:text-white text-slate-300 text-xs font-bold py-2 rounded-lg transition flex items-center justify-center gap-2"><i class="ph-bold ph-qr-code"></i> Sälj</button>
+                                        <button onclick="app.logic.showQR('${p._id}')" class="mt-auto w-full bg-slate-700 hover:bg-primary hover:text-white text-slate-300 text-xs font-bold py-2 rounded-lg transition flex items-center justify-center gap-2">
+                                            <i class="ph-bold ph-qr-code"></i> Sälj
+                                        </button>
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
                     </div>
-                    <div id="qr-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/90 backdrop-blur-sm p-4"></div>
                     `;
                 },
 
-                rewards: () => {
+                rewards: async () => {
                     const u = app.state.currentUser;
-                    const items = app.state.shopItems;
-                    
+                    const items = await app.convex.query('shop:getAll');
+
                     return `
                     <div class="p-6 pb-32 fade-in">
                         <div class="flex items-center justify-between mb-6">
                             <h2 class="text-2xl font-bold">Reward Shop</h2>
                             <div class="bg-slate-800 px-3 py-1 rounded-full text-accent font-bold text-sm border border-slate-700">
-                                ${app.ui.getDisplayCoins(u.coins)} Coins
+                                ${app.ui.formatCoins(u.coins)} Coins
                             </div>
                         </div>
 
-                        <!-- Feature: Cash Out -->
+                        <!-- Cash Out -->
                         <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl p-6 text-white mb-8 shadow-lg shadow-green-500/20 relative overflow-hidden">
                             <div class="absolute -right-4 -bottom-4 opacity-20"><i class="ph-fill ph-money text-9xl"></i></div>
                             <div class="relative z-10">
                                 <h3 class="text-lg font-bold mb-1">Swish Utbetalning</h3>
-                                <p class="text-green-100 text-xs mb-4">Växla coins till riktiga pengar.<br>10 Display Coins = 1 KR</p>
+                                <p class="text-green-100 text-xs mb-4">10 coins = 1 kr</p>
                                 <div class="flex gap-2">
-                                    <button onclick="app.logic.buyItem('s3')" class="bg-white text-green-600 px-4 py-2 rounded-lg font-bold text-sm hover:scale-105 transition shadow-md">
-                                        Ta ut 50 kr (1000c)
+                                    <button onclick="app.logic.cashOut(500)" class="bg-white text-green-600 px-4 py-2 rounded-lg font-bold text-sm hover:scale-105 transition shadow-md">
+                                        Ta ut 50 kr
                                     </button>
                                 </div>
                             </div>
@@ -761,34 +744,20 @@
                         <h3 class="font-bold text-slate-300 mb-4 text-sm uppercase">Prylar & Presentkort</h3>
                         <div class="grid grid-cols-2 gap-4">
                             ${items.filter(i => i.type !== 'cash').map(item => {
-                                // PHASE 2.1: Savings Goal Logic (Check if this is current goal)
-                                const isGoal = u.savingsGoalId === item.id;
-                                const displayPrice = app.ui.getDisplayCoins(item.price);
                                 const canAfford = u.coins >= item.price;
-
                                 return `
-                                <div class="bg-slate-800 rounded-xl overflow-hidden border ${isGoal ? 'border-accent shadow-[0_0_15px_rgba(245,158,11,0.2)]' : 'border-slate-700'} flex flex-col relative group ${!canAfford && !isGoal ? 'opacity-80' : ''}">
-                                    ${isGoal ? '<div class="absolute top-2 left-2 z-10 bg-accent text-black text-[10px] font-bold px-2 py-1 rounded-full"><i class="ph-fill ph-star"></i> Mål</div>' : ''}
+                                <div class="bg-slate-800 rounded-xl overflow-hidden border border-slate-700 flex flex-col relative group ${!canAfford ? 'opacity-70' : ''}">
                                     <div class="h-28 bg-slate-700 relative">
                                         <img src="${item.image}" class="w-full h-full object-cover">
-                                        ${!canAfford && !isGoal ? '<div class="absolute inset-0 bg-black/40 flex items-center justify-center font-bold text-xs text-white">Låst</div>' : ''}
+                                        ${!canAfford ? '<div class="absolute inset-0 bg-black/40 flex items-center justify-center font-bold text-xs text-white">Låst</div>' : ''}
                                     </div>
                                     <div class="p-3">
                                         <h4 class="font-bold text-sm text-white mb-1 truncate">${item.name}</h4>
                                         <div class="flex justify-between items-center mt-2">
-                                            <span class="text-accent font-bold text-xs">${displayPrice} c</span>
-                                            
-                                            <div class="flex gap-1">
-                                                ${!isGoal && !canAfford ? `
-                                                    <button onclick="app.logic.setSavingsGoal('${item.id}')" class="w-8 h-8 rounded-full bg-slate-700 border border-slate-600 hover:border-accent hover:text-accent flex items-center justify-center text-slate-400 transition" title="Sätt som mål">
-                                                        <i class="ph-bold ph-target"></i>
-                                                    </button>
-                                                ` : ''}
-                                                
-                                                <button onclick="app.logic.buyItem('${item.id}')" ${!canAfford ? 'disabled' : ''} class="w-8 h-8 rounded-full bg-slate-700 hover:bg-primary flex items-center justify-center text-white transition disabled:opacity-50 disabled:cursor-not-allowed">
-                                                    <i class="ph-bold ph-shopping-cart"></i>
-                                                </button>
-                                            </div>
+                                            <span class="text-accent font-bold text-xs">${app.ui.formatCoins(item.price)} c</span>
+                                            <button onclick="app.logic.buyItem('${item._id}')" ${!canAfford ? 'disabled' : ''} class="w-8 h-8 rounded-full bg-slate-700 hover:bg-primary flex items-center justify-center text-white transition disabled:opacity-50 disabled:cursor-not-allowed">
+                                                <i class="ph-bold ph-shopping-cart"></i>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -798,61 +767,82 @@
                     `;
                 },
 
-                leaderboard: () => {
-                    const sorted = [...app.state.users].sort((a, b) => b.xp - a.xp);
+                leaderboard: async () => {
+                    const leaderboard = await app.convex.query('sellers:getLeaderboard', { limit: 10 });
+                    const u = app.state.currentUser;
+
                     return `
                     <div class="p-6 pb-32 fade-in">
                         <div class="text-center mb-6">
-                            <h2 class="text-2xl font-bold text-accent flex items-center justify-center gap-2"><i class="ph-fill ph-trophy"></i> Topplistan</h2>
-                            <p class="text-xs text-slate-400">Vecka 42</p>
+                            <h2 class="text-2xl font-bold text-accent flex items-center justify-center gap-2">
+                                <i class="ph-fill ph-trophy"></i> Topplistan
+                            </h2>
+                            <p class="text-xs text-slate-400">Alla säljare</p>
                         </div>
                         <div class="bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden">
-                            ${sorted.map((u, i) => `
-                                <div class="flex items-center p-4 border-b border-slate-700/50 last:border-0 ${u.id === app.state.currentUser.id ? 'bg-primary/10' : ''}">
-                                    <div class="font-bold w-8 text-center ${i === 0 ? 'text-yellow-400 text-xl' : 'text-slate-500'}">${i + 1}</div>
-                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${u.avatar}" class="w-10 h-10 rounded-full bg-slate-700 border border-slate-600 mx-3">
+                            ${leaderboard.map((s, i) => `
+                                <div class="flex items-center p-4 border-b border-slate-700/50 last:border-0 ${s._id === u._id ? 'bg-primary/10' : ''}">
+                                    <div class="font-bold w-8 text-center ${i === 0 ? 'text-yellow-400 text-xl' : 'text-slate-500'}">${s.rank}</div>
+                                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=${s.avatar}" class="w-10 h-10 rounded-full bg-slate-700 border border-slate-600 mx-3">
                                     <div class="flex-1">
-                                        <div class="font-bold text-sm ${u.id === app.state.currentUser.id ? 'text-primary' : 'text-white'}">${u.name}</div>
-                                        <div class="text-[10px] text-slate-400">${u.sales} sålda • Level ${u.level}</div>
+                                        <div class="font-bold text-sm ${s._id === u._id ? 'text-primary' : 'text-white'}">${s.name}</div>
+                                        <div class="text-[10px] text-slate-400">${s.salesCount} sålda • Level ${s.level}</div>
                                     </div>
-                                    <div class="text-right font-bold text-sm text-white">${u.xp} XP</div>
+                                    <div class="text-right font-bold text-sm text-white">${s.xp} XP</div>
                                 </div>
                             `).join('')}
                         </div>
                     </div>
                     `;
-                },
-
-                // Minimal Admin View
-                admin_dash: () => `<div class="p-6"><h2 class="text-2xl font-bold mb-4">Admin</h2><div class="bg-slate-800 p-4 rounded-xl"><p class="text-slate-400">Totalt sålt: ${app.state.transactions.length}</p></div><button onclick="app.auth.logout()" class="mt-4 text-red-400">Logga ut</button></div>`
+                }
             },
 
-            // --- LOGIC HANDLERS ---
+            // ===========================================
+            // LOGIC
+            // ===========================================
+
             logic: {
-                // PHASE 2.1: QuickButik QR Generation
-                generateQR: (prodId) => {
-                    const product = app.state.products.find(p => p.id === prodId);
-                    const modal = document.getElementById('qr-modal');
+                register: async () => {
+                    const name = document.getElementById('reg-name').value.trim();
+                    const email = document.getElementById('reg-email').value.trim();
+
+                    if (!name || !email) {
+                        app.ui.showToast('Fyll i alla fält', 'error');
+                        return;
+                    }
+
+                    await app.auth.register(name, email);
+                },
+
+                showQR: async (productId) => {
+                    const products = await app.convex.query('products:getAll');
+                    const product = products.find(p => p._id === productId);
                     const u = app.state.currentUser;
-                    
-                    // QUICKBUTIK URL FORMAT
-                    const quickButikUrl = `https://demo.quickbutik.com/cart/add?variant_id=${product.qbVariantId}&discount=${u.sellerCode}`;
-                    
+
+                    // QuickButik URL with seller code as discount
+                    const qbUrl = `https://din-butik.quickbutik.com/cart/add?variant_id=${product.qbVariantId}&discount=${u.referralCode}`;
+
+                    const modal = document.getElementById('qr-modal');
                     modal.innerHTML = `
                         <div class="bg-white w-full max-w-sm rounded-2xl p-6 slide-up relative text-center">
-                            <button onclick="document.getElementById('qr-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400"><i class="ph-bold ph-x text-xl"></i></button>
+                            <button onclick="document.getElementById('qr-modal').classList.add('hidden')" class="absolute top-4 right-4 text-slate-400">
+                                <i class="ph-bold ph-x text-xl"></i>
+                            </button>
                             <h3 class="text-dark font-bold text-xl mb-1">${product.name}</h3>
-                            <p class="text-slate-400 text-xs mb-4">Länkad till din kod: <span class="font-mono text-primary font-bold">${u.sellerCode}</span></p>
-                            
-                            <div class="my-4 border-4 border-dark rounded-xl inline-block relative group">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(quickButikUrl)}" class="w-48 h-48">
+                            <p class="text-slate-400 text-xs mb-4">Din kod: <span class="font-mono text-primary font-bold">${u.referralCode}</span></p>
+
+                            <div class="my-4 border-4 border-dark rounded-xl inline-block">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qbUrl)}" class="w-48 h-48">
                             </div>
-                            
-                            <div class="bg-gray-100 p-3 rounded-lg text-left mb-2">
-                                <p class="text-[10px] text-gray-500 font-bold uppercase mb-1">Butikslänk (QuickButik)</p>
-                                <p class="text-xs text-blue-600 truncate underline cursor-pointer" onclick="app.logic.copyLink('${quickButikUrl}')">${quickButikUrl}</p>
+
+                            <div class="bg-gray-100 p-3 rounded-lg text-left">
+                                <p class="text-[10px] text-gray-500 font-bold uppercase mb-1">Butikslänk</p>
+                                <p class="text-xs text-blue-600 truncate cursor-pointer underline" onclick="app.logic.copyLink('${qbUrl}')">${qbUrl}</p>
                             </div>
-                        </div>`;
+
+                            <p class="mt-4 text-xs text-slate-500">Du tjänar <span class="text-accent font-bold">${product.sellerCut} coins</span> på detta köp</p>
+                        </div>
+                    `;
                     modal.classList.remove('hidden');
                 },
 
@@ -861,117 +851,85 @@
                     app.ui.showToast('Länk kopierad!', 'success');
                 },
 
-                // PHASE 2.1: Age Validation Logic
-                validateAge: () => {
-                    const ssnInput = document.getElementById('ssn-input').value;
-                    const regex = /^(\d{8})-(\d{4})$/;
-                    
-                    if (!regex.test(ssnInput)) {
-                        app.ui.showToast('Format: ÅÅMMDD-XXXX', 'error');
-                        return;
-                    }
-                    
-                    const year = parseInt(ssnInput.substring(0, 4));
-                    const currentYear = new Date().getFullYear();
-                    const age = currentYear - year;
-                    
-                    app.router.go('terms_acceptance', { isMinor: age < 18 });
-                },
-
-                // PHASE 2.1: Terms Acceptance
-                acceptTerms: (isMinor) => {
-                    // Logic to check checkboxes is handled by listener or implicit assumption here for demo
-                    // In real code we'd check document.getElementById('term-1').checked
-                    
-                    app.ui.showBankID(() => {
-                        app.auth.loginAs('seller');
-                        // Reset view for next time
-                        if(isMinor) app.ui.showToast('Målsmansgodkännande mottaget', 'success');
-                    });
-                },
-
-                setSavingsGoal: (itemId) => {
-                    const u = app.state.currentUser;
-                    u.savingsGoalId = itemId;
-                    app.store.save();
-                    app.ui.showToast('Sparmål uppdaterat!', 'success');
-                    app.router.go('dashboard');
-                },
-
                 copyReferral: () => {
-                    const code = app.state.currentUser.sellerCode;
-                    navigator.clipboard.writeText(`coinflow.se/join?ref=${code}`);
+                    const u = app.state.currentUser;
+                    const link = `coinflow.se/join?ref=${u.referralCode}`;
+                    navigator.clipboard.writeText(link);
                     app.ui.showToast('Referral-länk kopierad!', 'success');
                 },
 
-                // Existing buy/payment logic (Mocked backend integration)
-                buyItem: (itemId) => {
-                    const item = app.state.shopItems.find(i => i.id === itemId);
-                    const user = app.state.currentUser;
+                filterCategory: (category) => {
+                    document.querySelectorAll('.cat-btn').forEach(btn => {
+                        const isActive = btn.dataset.cat === category;
+                        btn.classList.toggle('bg-white', isActive);
+                        btn.classList.toggle('text-dark', isActive);
+                        btn.classList.toggle('bg-slate-800', !isActive);
+                        btn.classList.toggle('text-slate-400', !isActive);
+                    });
 
-                    if (user.coins >= item.price) {
-                        if(confirm(`Köpa ${item.name}?`)) {
-                            user.coins -= item.price;
-                            // Reset goal if purchased
-                            if(user.savingsGoalId === itemId) user.savingsGoalId = null;
-                            
-                            app.store.save();
-                            app.ui.updateHeader();
-                            app.router.go('rewards'); 
-                            app.ui.triggerConfetti();
-                            
-                            if (item.type === 'cash') {
-                                app.ui.showToast('💰 Swish-utbetalning på väg!', 'success');
-                            } else {
-                                app.ui.showToast(`🎁 Du köpte ${item.name}!`, 'success');
-                            }
-                        }
-                    } else {
-                        app.ui.showToast('Inte tillräckligt med coins!', 'error');
+                    document.querySelectorAll('.product-card').forEach(card => {
+                        const show = category === 'Alla' || card.dataset.category === category;
+                        card.style.display = show ? 'flex' : 'none';
+                    });
+                },
+
+                buyItem: async (itemId) => {
+                    const u = app.state.currentUser;
+
+                    try {
+                        const result = await app.convex.mutation('shop:purchase', {
+                            sellerId: u._id,
+                            itemId: itemId
+                        });
+
+                        // Update local state
+                        u.coins = result.newBalance;
+                        app.ui.updateHeader();
+                        app.ui.triggerConfetti();
+                        app.ui.showToast(`Du köpte ${result.itemName}!`, 'success');
+                        app.router.go('rewards');
+                    } catch (error) {
+                        app.ui.showToast('Köp misslyckades: ' + error.message, 'error');
+                    }
+                },
+
+                cashOut: async (coins) => {
+                    const u = app.state.currentUser;
+                    if (u.coins < coins) {
+                        app.ui.showToast('Inte tillräckligt med coins', 'error');
+                        return;
+                    }
+
+                    const sek = coins / 10;
+                    if (confirm(`Ta ut ${sek} kr (${coins} coins)?`)) {
+                        // In real app: call Convex mutation
+                        u.coins -= coins;
+                        app.ui.updateHeader();
+                        app.ui.showToast(`Swish-utbetalning: ${sek} kr på väg!`, 'success');
+                        app.router.go('rewards');
                     }
                 }
             },
-            
-            listeners: {
-                // Listener to enable Terms Button
-                terms_acceptance: () => {
-                    const chk1 = document.getElementById('term-1');
-                    const chk2 = document.getElementById('term-2');
-                    const btn = document.getElementById('terms-btn');
-                    
-                    const check = () => {
-                        btn.disabled = !(chk1.checked && chk2.checked);
-                        if (!btn.disabled) {
-                            btn.classList.remove('bg-slate-700', 'text-slate-400');
-                            btn.classList.add('bg-primary', 'text-white', 'hover:bg-primaryDark', 'shadow-lg');
-                        } else {
-                            btn.classList.add('bg-slate-700', 'text-slate-400');
-                            btn.classList.remove('bg-primary', 'text-white', 'hover:bg-primaryDark', 'shadow-lg');
-                        }
-                    }
-                    
-                    chk1.addEventListener('change', check);
-                    chk2.addEventListener('change', check);
-                }
-            }
+
+            listeners: {}
         };
 
-        // --- UTILS ---
-        app.utils = {
-            resetData: () => {
-                if(confirm("Återställ all data till startläge?")) {
-                    localStorage.clear();
-                    location.reload();
-                }
-            }
-        };
+        // ===========================================
+        // INITIALIZATION
+        // ===========================================
 
-        // --- INITIALIZATION ---
-        window.addEventListener('DOMContentLoaded', () => {
-            app.store.init();
+        window.addEventListener('DOMContentLoaded', async () => {
+            await app.convex.init();
+            document.getElementById('loading-screen').classList.add('hidden');
             app.router.go('login');
         });
 
+        // Close modal on background click
+        document.getElementById('qr-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'qr-modal') {
+                e.target.classList.add('hidden');
+            }
+        });
     </script>
 </body>
 </html>
